@@ -7,7 +7,7 @@ Turn a CSV of customer product reviews into top praises, top complaints, sentime
 - **Zero-dependency offline mode:** Lexicon + negation-aware sentiment classification and bigram/keyword extraction.
 - Extracts top praises, top complaints, positive/neutral/negative counts & percentages, and sample quotes.
 - Flexible CSV support (`review`/`text`/`comment` plus optional `rating`/`stars`).
-- Outputs plain text, JSON, or Markdown (`--format text|json|markdown`).
+- Outputs plain text, JSON, Markdown, or standalone HTML (`--format text|json|markdown|html`).
 - Optional `--llm` mode (Gemini or OpenAI-compatible via `.env`) with automatic offline fallback.
 
 ![review-summarizer demo](docs/demo.svg)
@@ -43,12 +43,17 @@ Top Praises:
 ...
 ```
 
-Export as Markdown or JSON:
+Export as Markdown, HTML, or JSON:
 
 ```bash
 review-summarizer examples/product_reviews.csv --format markdown --output summary.md
+review-summarizer examples/product_reviews.csv --format html --output summary.html
 review-summarizer examples/product_reviews.csv --format json
 ```
+
+Open `summary.html` directly in a browser. The report includes its styles and
+needs no scripts or internet connection. It contains sample review quotes;
+check them before sharing the file.
 
 ## Running tests
 
@@ -64,7 +69,6 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and 
 
 1. Add a `--min-rating` / `--max-rating` filter flag to inspect specific rating bands.
 2. Add an `--ignore-words` flag or custom stopwords file option.
-3. Add a self-contained HTML report formatter alongside `markdown` and `json`.
 
 ## Roadmap
 

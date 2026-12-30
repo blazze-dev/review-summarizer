@@ -72,3 +72,32 @@ def test_llm_mode_mocked_and_fallback(tmp_path: Path, monkeypatch, capsys):
     captured = capsys.readouterr()
     assert "Continuing with offline summary" in captured.err
     assert "Top Praises:" in captured.out
+
+
+def test_html_report_from_sample(tmp_path: Path):
+    sample = Path(__file__).resolve().parent.parent / "examples" / "product_reviews.csv"
+    output = tmp_path / "summary.html"
+    assert main([str(sample), "--format", "html", "-o", str(output)]) == 0
+    report = output.read_text(encoding="utf-8")
+    assert report.startswith("<!doctype html>")
+    assert "Review Summary (12 reviews)" in report
+    assert "Positive</th><td>6</td><td>50.0%" in report
+    assert "battery" in report and "lid" in report
+    assert report.count("<blockquote>") == 6
+    assert "LLM Summary" not in report
+    assert "<script" not in report and "<link" not in report
+
+
+def test_html_escapes_reviews_and_optional_summary(tmp_path: Path, capsys):
+    source = tmp_path / "reviews.csv"
+    source.write_text("rating,review\n5,Great café & tea <b>好</b>\n", encoding="utf-8")
+    assert main(
+        [str(source), "--format", "html", "--llm"],
+        llm_fn=lambda reviews, cwd: "</p><script>example</script>",
+    ) == 0
+    report = capsys.readouterr().out
+    assert "Great café &amp; tea &lt;b&gt;好&lt;/b&gt;" in report
+    assert "LLM Summary" in report
+    assert "&lt;/p&gt;&lt;script&gt;example&lt;/script&gt;" in report
+    assert "<script>" not in report
+    assert "No matching terms." in report
